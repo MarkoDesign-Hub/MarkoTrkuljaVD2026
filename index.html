@@ -2,22 +2,7 @@
 <html lang="en">
 
 <head>
-    
-<script>
-  function enableAnalytics() {
-    if (window.analyticsEnabled) return;
-    window.analyticsEnabled = true;
 
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = 'https://www.googletagmanager.com/gtag/js?id=G-D1CXYC4KTN';
-    document.head.appendChild(script);
-
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-D1CXYC4KTN');
-  }
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -48,34 +33,14 @@
     <link rel="preconnect" href="https://images.unsplash.com">
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <style>
+        #cookie-banner { position: fixed; bottom: 20px; right: 20px; left: 20px; max-width: 460px; z-index: 9999; background: #171714; color: #fff; padding: 20px; border: 1px solid #777; border-radius: 12px; box-shadow: 0 8px 28px #0004; font-size: 14px; line-height: 1.5; }
+        #cookie-banner[hidden] { display: none; }
+        #cookie-banner p { margin: 0 0 12px; }
+        #cookie-banner button { background: #fff; color: #171714; border: 1px solid #fff; border-radius: 4px; padding: 9px 16px; margin: 4px 8px 0 0; cursor: pointer; font: inherit; }
+        #cookie-settings { background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+    </style>
 </head>
-
-<div id="cookie-banner" style="position:fixed;bottom:20px;left:20px;right:20px;z-index:9999;background:#171714;color:white;padding:20px;border-radius:12px;">
-    <p>We use analytics cookies to understand how visitors use our website.</p>
-    <button id="accept-cookies" style="padding:10px 20px;margin:10px 5px 0 0;cursor:pointer;">Accept</button>
-    <button id="reject-cookies" style="padding:10px 20px;cursor:pointer;">Reject</button>
-</div>
-
-<script>
-    const banner = document.getElementById('cookie-banner');
-    const consent = localStorage.getItem('analyticsConsent');
-
-    if (consent) {
-        banner.style.display = 'none';
-        if (consent === 'accepted') enableAnalytics();
-    }
-
-    document.getElementById('accept-cookies').onclick = function() {
-        localStorage.setItem('analyticsConsent', 'accepted');
-        enableAnalytics();
-        banner.style.display = 'none';
-    };
-
-    document.getElementById('reject-cookies').onclick = function() {
-        localStorage.setItem('analyticsConsent', 'rejected');
-        banner.style.display = 'none';
-    };
-</script>
 
 <body>
 
@@ -583,7 +548,7 @@
                 </p>
 
                 <p>
-                    Made for slow mornings.
+                    Made for slow mornings. <button type="button" id="cookie-settings">Cookie settings</button>
                 </p>
 
             </div>
@@ -594,6 +559,64 @@
 
 
     <script src="script.js" defer></script>
+
+    <section id="cookie-banner" aria-label="Analytics cookie preferences" hidden>
+        <p>Optional Google Analytics cookies help us understand visits and interactions on this demonstration website. You can accept or reject them and change your choice in Cookie settings at any time.</p>
+        <p><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">Google privacy policy</a></p>
+        <button type="button" id="accept-cookies">Accept</button>
+        <button type="button" id="reject-cookies">Reject</button>
+    </section>
+    <script>
+        (() => {
+            const measurementId = 'G-D1CXYC4KTN';
+            const disableKey = 'ga-disable-' + measurementId;
+            const banner = document.getElementById('cookie-banner');
+            const storageKey = 'analyticsConsent';
+            let enabled = false;
+            let consent = null;
+            try { consent = localStorage.getItem(storageKey); } catch (error) {}
+            window[disableKey] = consent !== 'accepted';
+
+            function enableAnalytics() {
+                window[disableKey] = false;
+                if (enabled) return;
+                enabled = true;
+                window.dataLayer = window.dataLayer || [];
+                function gtag() { window.dataLayer.push(arguments); }
+                gtag('js', new Date());
+                gtag('config', measurementId);
+                const script = document.createElement('script');
+                script.async = true;
+                script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+                document.head.appendChild(script);
+            }
+
+            function saveChoice(choice) {
+                consent = choice;
+                try { localStorage.setItem(storageKey, choice); } catch (error) {}
+                banner.hidden = true;
+                if (choice === 'accepted') {
+                    enableAnalytics();
+                } else {
+                    window[disableKey] = true;
+                    document.cookie.split(';').forEach(entry => {
+                        const name = entry.split('=')[0].trim();
+                        if (/^_ga(?:_|$)/.test(name)) {
+                            document.cookie = name + '=; Max-Age=0; path=/';
+                            document.cookie = name + '=; Max-Age=0; path=/; domain=' + location.hostname;
+                        }
+                    });
+                    if (enabled) location.reload();
+                }
+            }
+
+            document.getElementById('accept-cookies').addEventListener('click', () => saveChoice('accepted'));
+            document.getElementById('reject-cookies').addEventListener('click', () => saveChoice('rejected'));
+            document.getElementById('cookie-settings').addEventListener('click', () => { banner.hidden = false; });
+            if (consent === 'accepted') enableAnalytics();
+            else if (consent !== 'rejected') banner.hidden = false;
+        })();
+    </script>
 
 </body>
 
