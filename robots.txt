@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://noir-coffee-dusky.vercel.app/sitemap.xml
